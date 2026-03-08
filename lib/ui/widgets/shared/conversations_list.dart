@@ -17,8 +17,7 @@ import 'empty_conversations_box.dart';
 class ConversationsList extends StatelessWidget {
   final Filters currentFilter;
 
-  const ConversationsList({Key key, @required this.currentFilter})
-      : super(key: key);
+  const ConversationsList({super.key, required this.currentFilter});
 
   getConvos(BuildContext context) {
     final msgManager = Provider.of<MessagesProvider>(context, listen: false);

@@ -10,8 +10,8 @@ import '../../screens/message_screen.dart';
 
 // ignore: must_be_immutable
 class ConversationListItem extends StatelessWidget {
-  Conversation convo;
-  MessagesProvider msgManager;
+  late Conversation convo;
+  late MessagesProvider msgManager;
 
   Widget getProfilePicture() {
     return Selector<MessagesProvider, int>(
@@ -29,7 +29,7 @@ class ConversationListItem extends StatelessWidget {
               ),
             ),
           );
-        return child;
+        return child!;
       },
       child: CircleAvatar(
         radius: 20,

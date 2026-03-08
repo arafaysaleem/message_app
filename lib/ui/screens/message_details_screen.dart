@@ -7,6 +7,7 @@ import '../../helper/utils.dart';
 
 import '../../models/conversation.dart';
 
+import '../widgets/flat_button.dart';
 import 'add_new_member_screen.dart';
 
 class MessageDetailsScreen extends StatelessWidget {
@@ -151,7 +152,7 @@ class MessageDetailsScreen extends StatelessWidget {
               Expanded(
                 child: NotificationListener<OverscrollIndicatorNotification>(
                   onNotification: (overScroll) {
-                    overScroll.disallowGlow();
+                    overScroll.disallowIndicator();
                     return false;
                   },
                   child: Selector<Conversation, int>(
@@ -183,12 +184,12 @@ class ParticipantListItem extends StatelessWidget {
   final Color avClr;
 
   const ParticipantListItem({
-    Key key,
-    @required this.isSpam,
-    @required this.isAdded,
-    @required this.name,
-    @required this.avClr,
-  }) : super(key: key);
+    super.key,
+    required this.isSpam,
+    required this.isAdded,
+    required this.name,
+    required this.avClr,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -231,17 +232,17 @@ class ParticipantListItem extends StatelessWidget {
 
 class DetailOptionTile extends StatelessWidget {
   const DetailOptionTile({
-    Key key,
-    @required this.width,
-    @required this.contentPadding,
-    @required this.text,
-    @required this.onTap,
-  }) : super(key: key);
+    super.key,
+    required this.width,
+    required this.contentPadding,
+    required this.text,
+    required this.onTap,
+  });
 
   final double width;
   final EdgeInsetsGeometry contentPadding;
   final text;
-  final Function onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -265,9 +266,9 @@ class DetailOptionTile extends StatelessWidget {
 
 class CustomAlertDialog extends StatefulWidget {
   const CustomAlertDialog({
-    Key key,
-    @required this.convo,
-  }) : super(key: key);
+    super.key,
+    required this.convo,
+  });
 
   final Conversation convo;
 
@@ -276,7 +277,7 @@ class CustomAlertDialog extends StatefulWidget {
 }
 
 class _CustomAlertDialogState extends State<CustomAlertDialog> {
-  bool isChecked;
+  late bool isChecked;
 
   @override
   void initState() {
@@ -380,7 +381,7 @@ class _CustomAlertDialogState extends State<CustomAlertDialog> {
           onPressed: () {
             Navigator.of(context).pop();
           },
-          splashColor: Theme.of(context).primaryColor.withOpacity(0.5),
+          splashColor: Theme.of(context).primaryColor.withValues(alpha: 0.5),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(5),
           ),

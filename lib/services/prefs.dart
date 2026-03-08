@@ -18,9 +18,12 @@ class Prefs{
   Prefs._();
 
   ///Returns logged in user account
-  Future<UserAccount> getAuthUserKey() async {
-    String number = await _prefs.get(Utils.authUserKey);
-    return number == null ? number : UserAccount(number);
+  Future<UserAccount?> getAuthUserKey() async {
+    String? number = await _prefs.get(Utils.authUserKey);
+    if(number == null){
+      return null;
+    }
+    return UserAccount(number);
   }
 
   ///Returns last authentication status

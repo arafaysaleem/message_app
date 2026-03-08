@@ -17,7 +17,7 @@ class NewGroupScreen extends StatefulWidget {
 }
 
 class _NewGroupScreenState extends State<NewGroupScreen> {
-  TextEditingController _textEditingController;
+  late TextEditingController _textEditingController;
   final formKey= GlobalKey<FormState>();
   final maxCharLimit = 100;
 
@@ -54,7 +54,7 @@ class _NewGroupScreenState extends State<NewGroupScreen> {
         actions: [
           InkWell(
             onTap: () {
-              Conversation convo = contactsProvider.createNewGroupConversation(_textEditingController.text.trim());
+              Conversation? convo = contactsProvider.createNewGroupConversation(_textEditingController.text.trim());
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(
                   builder: (ctx) {
@@ -65,7 +65,7 @@ class _NewGroupScreenState extends State<NewGroupScreen> {
                   },
                 ),
               );
-              context.read<MessagesProvider>().readGroup(convo);
+              context.read<MessagesProvider>().readGroup(convo!);
             },
             child: Padding(
               padding: const EdgeInsets.all(17.0),
@@ -127,11 +127,12 @@ class _NewGroupScreenState extends State<NewGroupScreen> {
                 maxLines: 1,
                 textInputAction: TextInputAction.done,
                 validator: (msg){
+                  if(msg == null || msg.isEmpty) return "Name cannot be empty";
                   if(msg.trim().length > 100) return "Name exceeding max length";
                   return null;
                 },
                 onFieldSubmitted: (_){
-                  formKey.currentState.validate();
+                  formKey.currentState?.validate();
                 },
                 decoration: InputDecoration(
                   contentPadding: const EdgeInsets.all(16),
@@ -139,7 +140,7 @@ class _NewGroupScreenState extends State<NewGroupScreen> {
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(5),
                     borderSide: BorderSide(
-                      color: Colors.grey[400],
+                      color: const Color(0xFFBDBDBD),
                       width: 1.5,
                       style: BorderStyle.solid,
                     ),

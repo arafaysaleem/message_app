@@ -92,12 +92,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     Switch(
                       value: notifications,
-                      activeColor: Theme.of(context).primaryColor,
-                      activeTrackColor:
-                          Theme.of(context).primaryColor.withOpacity(0.5),
-                      onChanged: (val) => setState(() {
-                        return notifications = !notifications;
-                      }),
+                      activeThumbColor: Theme.of(context).primaryColor,
+                      activeTrackColor: Theme.of(context).primaryColor.withValues(alpha: 0.5),
+                      onChanged: (val) {
+                        setState(() {
+                          notifications = !notifications;
+                        });
+                        return;
+                      },
                       inactiveThumbColor: Colors.grey[300],
                       inactiveTrackColor: Colors.grey[500],
                     ),

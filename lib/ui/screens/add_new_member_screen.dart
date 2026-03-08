@@ -27,7 +27,7 @@ class AddNewMemberScreen extends StatelessWidget {
         child: SafeArea(
           child: NotificationListener<OverscrollIndicatorNotification>(
             onNotification: (overScroll) {
-              overScroll.disallowGlow();
+              overScroll.disallowIndicator();
               return false;
             },
             child: CustomScrollView(

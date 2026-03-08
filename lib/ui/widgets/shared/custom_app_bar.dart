@@ -9,8 +9,8 @@ class CustomAppBar extends StatelessWidget {
   final Widget child;
   final Duration duration;
 
-  const CustomAppBar({Key key, this.length, this.child, this.duration})
-      : super(key: key);
+  const CustomAppBar({super.key, required this.length, required this.child, required this.duration})
+     ;
 
   @override
   Widget build(BuildContext context) {

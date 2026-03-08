@@ -8,8 +8,7 @@ import '../../../helper/enums/filters_enum.dart';
 class DefaultAppBar extends StatelessWidget {
   final Filters currentFilter;
 
-  const DefaultAppBar({Key key, @required this.currentFilter})
-      : super(key: key);
+  const DefaultAppBar({super.key, required this.currentFilter});
 
   @override
   Widget build(BuildContext context) {

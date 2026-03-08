@@ -1,21 +1,19 @@
+import 'package:any_link_preview/any_link_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter_link_preview/flutter_link_preview.dart';
-
 import '../../helper/utils.dart';
 
 class CustomLinkPreview extends StatefulWidget {
   final String previewPath;
 
-  const CustomLinkPreview({Key key, @required this.previewPath})
-      : super(key: key);
+  const CustomLinkPreview({super.key, required this.previewPath});
 
   @override
   _CustomLinkPreviewState createState() => _CustomLinkPreviewState();
 }
 
 class _CustomLinkPreviewState extends State<CustomLinkPreview> {
-  bool isFetched;
+  late bool isFetched;
 
   @override
   void initState() {
@@ -32,40 +30,17 @@ class _CustomLinkPreviewState extends State<CustomLinkPreview> {
           },
           splashColor: Colors.grey[100],
           highlightColor: Colors.grey[100],
-          child: FlutterLinkPreview(
-              url: widget.previewPath,
-              builder: (info) {
-                if (info is WebImageInfo) {
-                  return CachedNetworkImage(
-                    imageUrl: info.image,
-                    fit: BoxFit.contain,
-                  );
-                }
-                final WebInfo webInfo = info;
-                if (info == null || (!WebAnalyzer.isNotEmpty(webInfo.title)))
-                  return buildPreviewReload();
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    buildPreviewIcon(webInfo.icon),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          buildPreviewTitle(webInfo.title),
-                          const SizedBox(height: 2),
-                          if (WebAnalyzer.isNotEmpty(webInfo.description))
-                            buildPreviewDescription(webInfo.description),
-                          if (WebAnalyzer.isNotEmpty(webInfo.image))
-                            ...buildPreviewImage(webInfo.image)
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-              },
+          child: AnyLinkPreview(
+            link: widget.previewPath,
+            displayDirection: UIDirection.uiDirectionHorizontal,
+            showMultimedia: true,
+            bodyMaxLines: 3,
+            titleStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
             ),
+            bodyStyle: const TextStyle(fontSize: 14),
+          ),
         )
         : InkWell(
             child: buildPreviewReload(),

@@ -10,8 +10,8 @@ import '../screens/message_screen.dart';
 
 // ignore: must_be_immutable
 class GroupConversationTile extends StatelessWidget {
-  Conversation convo;
-  MessagesProvider msgManager;
+  late Conversation convo;
+  late MessagesProvider msgManager;
 
   Widget getProfilePicture() {
     return Selector<MessagesProvider, int>(
@@ -29,13 +29,13 @@ class GroupConversationTile extends StatelessWidget {
               ),
             ),
           );
-        return child;
+        return child!;
       },
       child: CircleAvatar(
         radius: 20,
         backgroundColor: Colors.transparent,
         child: Stack(
-          overflow: Overflow.visible,
+          // overflow: Overflow.visible,
           children: [
             Positioned(
               left: 4,
@@ -124,7 +124,7 @@ class GroupConversationTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            convo.groupName,
+            convo.groupName!,
             style: convo.isRead
                 ? TextStyle(
                     fontWeight: FontWeight.normal,

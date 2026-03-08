@@ -32,7 +32,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProxyProvider<MessagesProvider, ContactsProvider>(
           create: (_) => ContactsProvider(),
           update: (_, msgMgr, contactsProvider) =>
-              contactsProvider..update(msgMgr),
+              contactsProvider!..update(msgMgr),
         ),
         ChangeNotifierProvider(
           create: (_) => AuthProvider(),
@@ -46,8 +46,7 @@ class MyApp extends StatelessWidget {
           scaffoldBackgroundColor: Color(0xFFfefefe),
           fontFamily: "Roboto",
           appBarTheme: AppBarTheme(
-            brightness: Brightness.light,
-            iconTheme: IconThemeData(color: Colors.grey[800]),
+            iconTheme: IconThemeData(color: Colors.grey[800]), systemOverlayStyle: SystemUiOverlayStyle.dark,
           ),
           iconTheme: IconThemeData(color: Colors.grey[800]),
           visualDensity: VisualDensity.adaptivePlatformDensity,

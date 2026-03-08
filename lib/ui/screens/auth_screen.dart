@@ -26,7 +26,7 @@ class AuthScreen extends StatelessWidget {
           ),
           child: SafeArea(
             child: Selector<AuthProvider, AuthStatus>(
-              selector: (_, authProvider) => authProvider.status,
+              selector: (_, authProvider) => authProvider.status!,
               builder: (_, status, __) {
                 if (status == AuthStatus.LOGGED_IN) {
                   return SuccessWidget();

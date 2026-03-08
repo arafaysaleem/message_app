@@ -8,16 +8,16 @@ import '../../models/conversation.dart';
 class AddMemberAppBar extends StatefulWidget {
   final TextEditingController textEditingController;
 
-  const AddMemberAppBar({Key key, this.textEditingController})
-      : super(key: key);
+  const AddMemberAppBar({super.key, required this.textEditingController})
+  ;
 
   @override
   _AddMemberAppBarState createState() => _AddMemberAppBarState();
 }
 
 class _AddMemberAppBarState extends State<AddMemberAppBar> {
-  double _splashRadius;
-  FocusNode _focusNode;
+  late double _splashRadius;
+  late FocusNode _focusNode;
   bool isDialPad = false;
 
   @override

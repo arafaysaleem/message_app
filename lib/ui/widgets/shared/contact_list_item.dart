@@ -13,7 +13,7 @@ import '../../screens/message_screen.dart';
 class ContactListItem extends StatelessWidget {
   final Contact contact;
 
-  const ContactListItem({Key key, this.contact}) : super(key: key);
+  const ContactListItem({super.key, required this.contact});
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +63,7 @@ class ContactListItem extends StatelessWidget {
                       ),
                     ),
                   );
-                return child;
+                return child!;
               },
               child: CircleAvatar(
                 radius: 20,

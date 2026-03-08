@@ -15,7 +15,7 @@ class ContactsProvider with ChangeNotifier {
   FirestoreDatabase _firestoredb = FirestoreDatabase.instance;
 
   /// Instance of messages provider
-  MessagesProvider _messagesProvider;
+  late MessagesProvider _messagesProvider;
 
   /// Initializes and loads the contacts for the logged in user
   init(){
@@ -24,10 +24,10 @@ class ContactsProvider with ChangeNotifier {
   }
 
   //initialise with firestore
-  List<Contact> _contacts;
-  List<Contact> _selectedContacts;
-  bool _createGroupActive;
-  bool _addMemberActive;
+  late List<Contact> _contacts;
+  late List<Contact> _selectedContacts;
+  late bool _createGroupActive;
+  late bool _addMemberActive;
 
   /// Internal method to initialize all variables for the logged in user
   void _initializeDefaults(){
@@ -115,7 +115,7 @@ class ContactsProvider with ChangeNotifier {
   }
 
   /// Creates and returns a new group conversation with the specified name
-  Conversation createNewGroupConversation(String groupName) {
+  Conversation? createNewGroupConversation(String groupName) {
     return _messagesProvider.createGroupConversation(
         selectedContacts, groupName.isNotEmpty ? groupName : "DEFAULT");
   }

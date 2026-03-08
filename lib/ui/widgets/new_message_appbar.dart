@@ -8,16 +8,15 @@ import '../screens/create_new_group_screen.dart';
 class NewMessageAppBar extends StatefulWidget {
   final TextEditingController textEditingController;
 
-  const NewMessageAppBar({Key key, this.textEditingController})
-      : super(key: key);
+  const NewMessageAppBar({super.key, required this.textEditingController});
 
   @override
   _NewMessageAppBarState createState() => _NewMessageAppBarState();
 }
 
 class _NewMessageAppBarState extends State<NewMessageAppBar> {
-  double _splashRadius;
-  FocusNode _focusNode;
+  late double _splashRadius;
+  late FocusNode _focusNode;
   bool isDialPad = false;
 
   @override

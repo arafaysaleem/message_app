@@ -1,7 +1,7 @@
 import 'dart:math';
 
+import 'package:another_flushbar/flushbar.dart';
 import 'package:flutter/material.dart';
-import 'package:flushbar/flushbar.dart';
 import 'package:linkify/linkify.dart';
 import 'package:url_launcher/url_launcher.dart' as url_launcher;
 
@@ -67,7 +67,7 @@ class Utils {
     Colors.purple,
     Colors.blue,
     Colors.pink,
-    Colors.green[800]
+    Colors.green
   ];
 
   ///Returns a random avatar color
@@ -101,7 +101,7 @@ class Utils {
       ),
       flushbarPosition: FlushbarPosition.BOTTOM,
       flushbarStyle: FlushbarStyle.FLOATING,
-      borderRadius: 7,
+      borderRadius: BorderRadius.all(Radius.circular(7)),
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       padding: const EdgeInsets.fromLTRB(20, 15, 20, 15),
       icon: Icon(
@@ -146,7 +146,7 @@ class Utils {
   }
 
   ///Fetches the URl from a message if it contains any
-  static String extractUrl(String input) {
+  static String? extractUrl(String input) {
     var elements = linkify(
       input,
       options: LinkifyOptions(

@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 class CustomFAB extends StatefulWidget {
-  final ScrollController _controller;
+  final ScrollController controller;
   final VoidCallback onTap;
 
-  const CustomFAB({Key key, @required controller, @required this.onTap})
-      : _controller = controller,
-        super(key: key);
+  CustomFAB({super.key, required this.controller, required this.onTap});
 
   @override
   _CustomFABState createState() => _CustomFABState();
@@ -23,10 +21,10 @@ class _CustomFABState extends State<CustomFAB> with TickerProviderStateMixin {
   }
 
   void scrollListener() {
-    if (widget._controller.position.userScrollDirection ==
+    if (widget.controller.position.userScrollDirection ==
         ScrollDirection.reverse) {
       _switchFAB(false);
-    } else if (widget._controller.position.userScrollDirection ==
+    } else if (widget.controller.position.userScrollDirection ==
         ScrollDirection.forward) {
       _switchFAB(true);
     }
@@ -35,12 +33,12 @@ class _CustomFABState extends State<CustomFAB> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    widget._controller..addListener(() => scrollListener());
+    widget.controller..addListener(() => scrollListener());
   }
 
   @override
   void dispose() {
-    widget._controller.removeListener(() {});
+    widget.controller.removeListener(() {});
     super.dispose();
   }
 
@@ -62,7 +60,7 @@ class _CustomFABState extends State<CustomFAB> with TickerProviderStateMixin {
             ),
             if (expandFAB) SizedBox(width: 8),
             AnimatedSize(
-              vsync: this,
+              // vsync: this,
               duration: Duration(milliseconds: 100),
               child: Text(
                 expandFAB ? "Start chat" : "",

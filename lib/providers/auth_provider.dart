@@ -8,71 +8,56 @@ import '../helper/enums/auth_status_enum.dart';
 
 import '../models/conversation.dart';
 import '../models/user_account.dart';
-
 class AuthProvider extends ChangeNotifier {
 
-  ///Instance of firebase auth object
   FirebaseAuth _auth = FirebaseAuth.instance;
-
-  ///Instance of shared prefs wrapper
   Prefs _prefs = Prefs.instance;
 
-  ///Logged in user
-  UserAccount _currentUser;
+  UserAccount? _currentUser;
+  String? _verificationId;
+  int? resendToken;
+  AuthStatus? _status;
 
-  ///Verification id of logged in user
-  String _verificationId;
-
-  ///Resend token
-  int resendToken;
-
-  ///Status of authentication process
-  AuthStatus _status;
-
-  ///Initializes authentication
   AuthProvider() {
     _loadDefaults();
   }
 
-  ///Returns current status of authentication
-  AuthStatus get status => _status;
+  AuthStatus? get status => _status;
+  UserAccount? get currentUser => _currentUser;
+  String get userNumber => _currentUser!.number;
 
-  ///Returns current logged in user
-  UserAccount get currentUser => _currentUser;
+  void changeAuthStatus(AuthStatus status) {
+    _status = status;
+    notifyListeners();
+  }
 
-  ///Returns number of current logged in user
-  String get userNumber => _currentUser.number;
-
-  ///Loads local saved preferences if any
   void _loadDefaults() async {
     _currentUser = await _prefs.getAuthUserKey();
     _status = await _prefs.getAuthStatusKey();
-    if(_currentUser!=null) {
-      //Initialize database for the loaded user
-      FirestoreDatabase.init(uid: userNumber);
 
-      //Set myContact
+    if (_currentUser != null) {
+      FirestoreDatabase.init(uid: userNumber);
       Conversation.setMyContact(userNumber);
     }
   }
 
-  ///Verifies a phone number and if successful,
-  /// sends an OTP code via SMS.
-  ///else
-  /// updates auth status to fail
   Future<void> verifyPhoneForOTP(String phoneNo) async {
     _status = AuthStatus.AUTHENTICATING;
     notifyListeners();
 
-    final PhoneCodeAutoRetrievalTimeout autoRetrieve = (String verId) {
-      _verificationId = verId;
+    final PhoneCodeAutoRetrievalTimeout autoRetrieve =
+        (String verificationId) {
+      _verificationId = verificationId;
     };
 
-    final PhoneCodeSent smsCodeSent = (String verId, [int forceCodeResend]) {
-      _verificationId = verId;
-      resendToken = forceCodeResend;
+    final PhoneCodeSent smsCodeSent =
+        (String verificationId, int? forceResendingToken) {
+      _verificationId = verificationId;
+      resendToken = forceResendingToken;
+
       _currentUser = UserAccount(phoneNo);
       _status = AuthStatus.OTP_SENT;
+
       notifyListeners();
     };
 
@@ -80,83 +65,65 @@ class AuthProvider extends ChangeNotifier {
         (FirebaseAuthException exception) {
       _status = AuthStatus.UNAUTHENTICATED;
       notifyListeners();
-      print('${exception.message}');
     };
 
-    await FirebaseAuth.instance.verifyPhoneNumber(
+    await _auth.verifyPhoneNumber(
       phoneNumber: phoneNo,
-      codeAutoRetrievalTimeout: autoRetrieve,
-      codeSent: smsCodeSent,
       timeout: const Duration(seconds: 30),
       verificationCompleted: _signInUser,
       verificationFailed: verifyFailed,
-      forceResendingToken: resendToken
+      codeSent: smsCodeSent,
+      codeAutoRetrievalTimeout: autoRetrieve,
+      forceResendingToken: resendToken,
     );
   }
 
-  ///Verifies the input OTP againts the one sent and if successful,
-  /// signs in the user
-  ///else
-  /// updates auth status to fail
+  UserAccount? _userAccountFromFirebase(User user) {
+    return UserAccount(user.phoneNumber!);
+  }
+
   void verifyOTP(String otp) {
     final AuthCredential credential = PhoneAuthProvider.credential(
-      verificationId: _verificationId,
+      verificationId: _verificationId!,
       smsCode: otp,
     );
+
     _signInUser(credential);
   }
 
-  ///Internal method to sign in the user with the provided credentials
-  ///Creates a new user document in database on 1st sign in.
-  ///Initializes firestore database, sets myContact, sets preferences,
-  ///Else updates auth status if fail.
-  void _signInUser(AuthCredential credential) async {
+  Future<void> _signInUser(AuthCredential credential) async {
     try {
-      //Sign in, change status and get user
       final userCredential = await _auth.signInWithCredential(credential);
-      _status = AuthStatus.LOGGED_IN;
-      _currentUser = _userAccountFromFirebase(userCredential.user);
 
-      //create user firestore document
-      if (userCredential.additionalUserInfo.isNewUser) {
+      _status = AuthStatus.LOGGED_IN;
+      _currentUser = _userAccountFromFirebase(userCredential.user!);
+
+      if (userCredential.additionalUserInfo!.isNewUser) {
         FirestoreDatabase.instance.createUser(userNumber, {
           'exists': true,
-          'uid': userCredential.user.uid,
+          'uid': userCredential.user!.uid,
         });
       }
 
-      //Initialize database for this user
       FirestoreDatabase.init(uid: userNumber);
-
-      //Set myContact
       Conversation.setMyContact(userNumber);
 
-      //Save preferences
       await _prefs.setAuthUserKey(userNumber);
-      await _prefs.setAuthStatusKey(_status);
+      await _prefs.setAuthStatusKey(_status!);
+
     } catch (e) {
       print(e.toString());
       _status = AuthStatus.UNAUTHENTICATED;
     }
+
     notifyListeners();
   }
 
-  void changeAuthStatus(AuthStatus status) {
-    _status = status;
-    notifyListeners();
-  }
-
-  ///Create user object based on the given FirebaseUser
-  UserAccount _userAccountFromFirebase(User user) {
-    if (user == null) {
-      return null;
+  Future<void> signOut() async {
+    if (_auth.currentUser != null) {
+      await _auth.signOut();
     }
-    return UserAccount(user.phoneNumber);
-  }
 
-  ///Method to handle user signing out
-  void signOut() async {
-    if (_auth.currentUser != null) await _auth.signOut();
     _status = AuthStatus.LOGGED_OUT;
     await _prefs.resetAuth();
     notifyListeners();

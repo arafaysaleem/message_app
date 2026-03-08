@@ -46,7 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: <Widget>[
               NotificationListener<OverscrollIndicatorNotification>(
                 onNotification: (overScroll) {
-                  overScroll.disallowGlow();
+                  overScroll.disallowIndicator();
                   return false;
                 },
                 child: CustomScrollView(
@@ -57,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           msgMgr.selectedConversations.length,
                       builder: (ctx, int length, child) => CustomAppBar(
                         length: length,
-                        child: child,
+                        child: child!,
                         duration: Duration(milliseconds: 300),
                       ),
                       child: DefaultAppBar(
@@ -75,7 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ? ConversationsList(
                               currentFilter: Filters.Groups,
                             )
-                          : child,
+                          : child!,
                       child: ConversationsList(
                         currentFilter: Filters.Conversation,
                       ),

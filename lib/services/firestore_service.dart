@@ -10,8 +10,8 @@ class FirestoreService {
   /// Sets the data for the document/collection existing
   /// at the provided path.
   Future<void> setData({
-    @required String path,
-    @required Map<String, dynamic> data,
+    required String path,
+    required Map<String, dynamic> data,
     bool merge = false,
   }) async {
     final reference = FirebaseFirestore.instance.doc(path);
@@ -21,7 +21,7 @@ class FirestoreService {
 
   /// Checks if the document/collection exists
   /// at the provided path.
-  Future<bool> checkDocument({@required String path}) async {
+  Future<bool> checkDocument({required String path}) async {
     final reference = FirebaseFirestore.instance.doc(path);
     final snapshot = await reference.get();
     print('$path exists: ${snapshot.exists}');
@@ -30,7 +30,7 @@ class FirestoreService {
 
   /// Deletes the document/collection existing at the
   /// provided path.
-  Future<void> deleteData({@required String path}) async {
+  Future<void> deleteData({required String path}) async {
     final reference = FirebaseFirestore.instance.doc(path);
     print('delete: $path');
     await reference.delete();
@@ -40,8 +40,8 @@ class FirestoreService {
   /// path by performing the changes according to the supplied
   /// changes map.
   Future<void> documentAction({
-    @required String path,
-    @required Map<String, dynamic> changes,
+    required String path,
+    required Map<String, dynamic> changes,
   }) async {
     print('$path');
 
@@ -55,9 +55,9 @@ class FirestoreService {
   /// the queryBuilder and updated by performing the changes according
   /// to the supplied changes map.
   Future<void> batchActon({
-    @required String path,
-    @required Map<String, dynamic> changes,
-    Query Function(Query query) queryBuilder,
+    required String path,
+    required Map<String, dynamic> changes,
+    required Query Function(Query query) queryBuilder,
   }) async {
     final batchUpdate = FirebaseFirestore.instance.batch();
     print('$path');
@@ -77,10 +77,10 @@ class FirestoreService {
   /// Returns a stream of collection mapped to a list of type T,
   /// existing at the provided path and filtered using the queryBuilder.
   Stream<List<T>> collectionStream<T>({
-    @required String path,
-    @required T Function(Map<String, dynamic> data, String documentID) builder,
-    Query Function(Query query) queryBuilder,
-    int Function(T lhs, T rhs) sort,
+    required String path,
+    required T Function(Map<String, dynamic> data, String documentID) builder,
+    required Query Function(Query query)? queryBuilder,
+    required int Function(T lhs, T rhs) sort,
   }) {
     Query query = FirebaseFirestore.instance.collection(path);
     if (queryBuilder != null) {
@@ -89,7 +89,7 @@ class FirestoreService {
     final Stream<QuerySnapshot> snapshots = query.snapshots();
     return snapshots.map((snapshot) {
       final result = snapshot.docs
-          .map((snapshot) => builder(snapshot.data(), snapshot.id))
+          .map((snapshot) => builder(snapshot.data() as Map<String, dynamic>, snapshot.id))
           .where((value) => value != null)
           .toList();
       if (sort != null) {
@@ -102,11 +102,11 @@ class FirestoreService {
   /// Returns a stream of document mapped to a list of type T,
   /// existing at the provided path.
   Stream<T> documentStream<T>({
-    @required String path,
-    @required T Function(Map<String, dynamic> data, String documentID) builder,
+    required String path,
+    required T Function(Map<String, dynamic> data, String documentID) builder,
   }) {
     final DocumentReference reference = FirebaseFirestore.instance.doc(path);
     final Stream<DocumentSnapshot> snapshots = reference.snapshots();
-    return snapshots.map((snapshot) => builder(snapshot.data(), snapshot.id));
+    return snapshots.map((snapshot) => builder(snapshot.data() as Map<String, dynamic>, snapshot.id));
   }
 }

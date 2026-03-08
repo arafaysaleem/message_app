@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../providers/contacts_provider.dart';
 
 import '../../models/conversation.dart';
+import '../widgets/flat_button.dart';
 
 class AddContactScreen extends StatefulWidget {
   @override
@@ -20,12 +21,12 @@ class _AddContactScreenState extends State<AddContactScreen> {
   bool _formChecked = false, _formChanged = false;
 
   void _submitForm(Conversation convo) async {
-    bool isValid = _formKey.currentState.validate();
+    bool isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) {
       _formChecked = true;
       return;
     }
-    _formKey.currentState.save();
+    _formKey.currentState?.save();
     context.read<ContactsProvider>().addContact(convo, "$firstName$lastName");
     Navigator.of(context).pop();
   }
@@ -86,9 +87,9 @@ class _AddContactScreenState extends State<AddContactScreen> {
                 onChanged: () {
                   _formChanged = true;
                 },
-                onWillPop: () {
+                onPopInvokedWithResult: (popResult, object) {
                   if (_formChanged) {
-                    return showDialog(
+                    showDialog(
                       context: context,
                       builder: (ctx) => AlertDialog(
                         content: Text(
@@ -121,7 +122,7 @@ class _AddContactScreenState extends State<AddContactScreen> {
                       ),
                     );
                   }
-                  return Future<bool>.value(true);
+                  // return Future<bool>.value(true);
                 },
                 key: _formKey,
                 child: Column(
@@ -138,11 +139,11 @@ class _AddContactScreenState extends State<AddContactScreen> {
                         FocusScope.of(context).requestFocus(_lastNameFocusNode);
                       },
                       onSaved: (fName) {
-                        firstName = fName.trim();
+                        firstName = fName != null ? fName.trim() : '';
                       },
                       validator: (fName) {
-                        fName = fName.trim();
-                        if (fName.isEmpty) {
+                        fName = fName?.trim();
+                        if (fName == null || fName.isEmpty) {
                           return "Please enter a first name";
                         } else {
                           if (!Utils.nameRegex.hasMatch(fName)) {
@@ -169,12 +170,12 @@ class _AddContactScreenState extends State<AddContactScreen> {
                         _lastNameFocusNode.unfocus();
                       },
                       onSaved: (lName) {
-                        lastName = lName.trim();
+                        lastName = lName != null ? lName.trim() : '';
                         if (lastName.isNotEmpty) lastName = " $lastName";
                       },
                       validator: (lName) {
-                        lName = lName.trim();
-                        if (lName.isNotEmpty &&
+                        lName = lName?.trim();
+                        if (lName == null || lName.isNotEmpty &&
                             !Utils.nameRegex.hasMatch(lName)) {
                           return "Invalid characters found";
                         }

@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../helper/utils.dart';
 
 class OTPDigitInput extends StatelessWidget {
-  final Function(String input) onSaved;
+  final void Function(String? input)? onSaved;
 
   const OTPDigitInput({
-    Key key,
-    @required this.onSaved,
-  }) : super(key: key);
+    super.key,
+    required this.onSaved,
+  });
 
   OutlineInputBorder getBorder(Color color, {double width = 1.4}){
     return OutlineInputBorder(
@@ -40,8 +40,8 @@ class OTPDigitInput extends StatelessWidget {
         if(msg.length == 0) FocusScope.of(context).previousFocus();
       },
       validator: (digit) {
-        digit = digit.trim();
-        if (digit.isNotEmpty && Utils.otpRegex.hasMatch(digit)) {
+        digit = digit?.trim();
+        if (digit != null && digit.isNotEmpty && Utils.otpRegex.hasMatch(digit)) {
           return null;
         }
         return "";
