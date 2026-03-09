@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:message_app/ui/widgets/auth/custom_wave_indicator.dart';
 import 'package:provider/provider.dart';
 
 import '../../../providers/auth_provider.dart';
@@ -21,7 +22,8 @@ class _OTPWidgetState extends State<OTPWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final theme = Theme.of(context);
+    final authProvider = context.watch<AuthProvider>();
     final fontFamily = "Poppins";
     return SingleChildScrollView(
       child: SizedBox(
@@ -122,7 +124,7 @@ class _OTPWidgetState extends State<OTPWidget> {
                             Expanded(
                               child: OTPDigitInput(
                                 onSaved: (digit) {
-                                  if(digit != null){
+                                  if (digit != null) {
                                     otpDigits[i + 1] = digit;
                                   }
                                 },
@@ -176,20 +178,29 @@ class _OTPWidgetState extends State<OTPWidget> {
 
                   SizedBox(height: 30),
 
-                  //Verify OTP button
-                  CustomRaisedButton(
-                    text: "Verify OTP",
-                    buttonColor: Colors.black,
-                    onPressed: () {
-                      if (formKey.currentState!.validate()) {
-                        formKey.currentState!.save();
-                        String otpCode = otpDigits.fold("", (otp, digit) => "$otp$digit");
-                        authProvider.verifyOTP(otpCode);
-                      }
-                    },
-                    height: 45,
-                    width: 145,
-                  ),
+                  if (authProvider.signingInUser) ...[
+                    Center(
+                      child: CustomWaveIndicator(
+                        showGradient: false,
+                        waveColor: Colors.lightBlueAccent[700],
+                      ),
+                    )
+                  ] else ...[
+                    //Verify OTP button
+                    CustomRaisedButton(
+                      text: "Verify OTP",
+                      buttonColor: Colors.black,
+                      onPressed: () {
+                        if (formKey.currentState!.validate()) {
+                          formKey.currentState!.save();
+                          String otpCode = otpDigits.fold("", (otp, digit) => "$otp$digit");
+                          authProvider.verifyOTP(otpCode);
+                        }
+                      },
+                      height: 45,
+                      width: 145,
+                    ),
+                  ]
                 ],
               ),
             ),

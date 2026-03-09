@@ -7,7 +7,7 @@ class CustomRaisedButton extends StatelessWidget {
   final buttonColor;
   final VoidCallback onPressed;
   final double height;
-  final double width;
+  final double? width; //made the nullable to avoid constraining the width, on some screens, the text within the button overflowed
   final Widget? child;
 
   const CustomRaisedButton({
@@ -16,7 +16,7 @@ class CustomRaisedButton extends StatelessWidget {
     required this.buttonColor,
     required this.onPressed,
     required this.height,
-    required this.width,
+    this.width,
     this.child,
   });
 
@@ -35,7 +35,7 @@ class CustomRaisedButton extends StatelessWidget {
           text,
           style: TextStyle(
             fontFamily: "Poppins",
-            fontSize: 16,
+            fontSize: 12,// autofill text was breaking to the next line, made it smaller so it'll fit within it's box
             color: Colors.white,
           ),
         ),

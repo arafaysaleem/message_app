@@ -17,6 +17,7 @@ class AuthProvider extends ChangeNotifier {
   String? _verificationId;
   int? resendToken;
   AuthStatus? _status;
+  bool signingInUser = false;
 
   AuthProvider() {
     _loadDefaults();
@@ -93,18 +94,17 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> _signInUser(AuthCredential credential) async {
     try {
+      signingInUser = true;
+      notifyListeners();
       final userCredential = await _auth.signInWithCredential(credential);
-
       _status = AuthStatus.LOGGED_IN;
       _currentUser = _userAccountFromFirebase(userCredential.user!);
-
       if (userCredential.additionalUserInfo!.isNewUser) {
         FirestoreDatabase.instance.createUser(userNumber, {
           'exists': true,
           'uid': userCredential.user!.uid,
         });
       }
-
       FirestoreDatabase.init(uid: userNumber);
       Conversation.setMyContact(userNumber);
 
@@ -114,9 +114,11 @@ class AuthProvider extends ChangeNotifier {
     } catch (e) {
       print(e.toString());
       _status = AuthStatus.UNAUTHENTICATED;
+    } finally{
+      signingInUser = false;
+      notifyListeners();
     }
 
-    notifyListeners();
   }
 
   Future<void> signOut() async {

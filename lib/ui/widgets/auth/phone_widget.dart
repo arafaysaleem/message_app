@@ -156,7 +156,7 @@ class _PhoneWidgetState extends State<PhoneWidget> {
                             _phoneNoController.text = (await _autoFill.hint)!;
                           },
                           height: 45,
-                          width: 90,
+                          width: 95,
                         ),
                       ],
                     ),

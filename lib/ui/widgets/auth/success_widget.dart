@@ -63,7 +63,7 @@ class SuccessWidget extends StatelessWidget {
                       Navigator.of(context).pushNamed(HomeScreen.routeName);
                     },
                     height: 45,
-                    width: 200,
+                    // width: 200,//removed this constant width because some buttons were overflowing
                     text: "",
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,

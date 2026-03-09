@@ -3,7 +3,8 @@ import 'package:flutter/rendering.dart';
 import 'package:message_app/helper/utils.dart';
 
 class Contact{
-  String _name,picturePath;
+  String? _name;
+  String picturePath;
   final String number;
   final Color avClr;
   bool isBlocked;
