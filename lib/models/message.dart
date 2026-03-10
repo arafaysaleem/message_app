@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 
 import 'conversation.dart';
 
@@ -6,7 +5,7 @@ class Message{
   final String number;
   final String body;
   final DateTime datetime;
-  final String previewPath; //for any image or website preview
+  final String? previewPath; //for any image or website preview
 
   @override
   bool operator ==(Object other) =>

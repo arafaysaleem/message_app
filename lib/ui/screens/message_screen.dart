@@ -1,6 +1,5 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
@@ -29,7 +28,7 @@ class MessageScreen extends StatelessWidget {
       extendBody: true,
       appBar: AppBar(
         titleSpacing: 0,
-        backgroundColor: Colors.white.withOpacity(0.9),
+        backgroundColor: Colors.white.withValues(alpha: 0.9),
         leading: IconButton(
           splashRadius: _splashRadius,
           onPressed: () {
@@ -371,23 +370,24 @@ class _MessageListItemState extends State<MessageListItem> with SingleTickerProv
               ),
             ),
           ),
-
-          //Preview
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(15),
-                bottomRight: Radius.circular(15),
+          if(widget.msg.previewPath != null)...[
+            //Preview
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(15),
+                  bottomRight: Radius.circular(15),
+                ),
+                border: Border.all(
+                  color: Utils.greyColor,
+                ),
               ),
-              border: Border.all(
-                color: Utils.greyColor,
+              padding: const EdgeInsets.all(10),
+              child: Center(
+                child: CustomLinkPreview(previewPath: widget.msg.previewPath!),
               ),
             ),
-            padding: const EdgeInsets.all(10),
-            child: Center(
-              child: CustomLinkPreview(previewPath: widget.msg.previewPath),
-            ),
-          ),
+          ]
         ],
       ),
     );
@@ -404,8 +404,8 @@ class _MessageListItemState extends State<MessageListItem> with SingleTickerProv
           color: isMyMessage ? Utils.myMessageTextColor : Colors.grey[900],
         ),
         text: widget.msg.previewPath,
-        recognizer: _recognizer
-          ..onTap = () async => Utils.launchURL(widget.msg.previewPath),
+        recognizer: widget.msg.previewPath == null ? null : _recognizer
+          ?..onTap = () async => Utils.launchURL(widget.msg.previewPath!),
       )
           : TextSpan(
         text: s,

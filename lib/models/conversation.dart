@@ -87,8 +87,8 @@ class Conversation with ChangeNotifier {
       isRead: map['isRead'] as bool,
       isSpam: map['isSpam'] as bool,
       isGroup: map['isGroup'] as bool,
-      groupID: map['groupID'] as String,
-      groupName: map['groupName'] as String,
+      groupID: map['groupID'] as String?,
+      groupName: map['groupName'] as String?,
       isArchived: map['isArchived'] as bool,
     );
   }

@@ -7,7 +7,12 @@ import '../widgets/shared/contacts_list.dart';
 import '../widgets/new_message_appbar.dart';
 
 // ignore: must_be_immutable
-class NewMessageScreen extends StatelessWidget {
+class NewMessageScreen extends StatefulWidget {
+  @override
+  State<NewMessageScreen> createState() => _NewMessageScreenState();
+}
+
+class _NewMessageScreenState extends State<NewMessageScreen> {
   TextEditingController _textEditingController = TextEditingController();
 
   @override

@@ -46,8 +46,7 @@ class ConversationsList extends StatelessWidget {
   Widget build(BuildContext context) {
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(16, 0, 17, 0),
-      sliver: Selector<MessagesProvider,
-          Tuple2<UnmodifiableMapView<String, Conversation>, int>>(
+      sliver: Selector<MessagesProvider, Tuple2<UnmodifiableMapView<String, Conversation>, int>>(
         selector: (ctx, msgManager) {
           int length;
           if (currentFilter == Filters.Archived)
@@ -68,8 +67,7 @@ class ConversationsList extends StatelessWidget {
         },
         builder: (ctx, __, _) {
           final List<Conversation> convos = getConvos(ctx);
-          if (convos.isEmpty)
-            return SliverToBoxAdapter(child: EmptyConversationsBox());
+          if (convos.isEmpty) return SliverToBoxAdapter(child: EmptyConversationsBox());
           return SliverList(
             delegate: SliverChildBuilderDelegate(
               (ctx, i) {
@@ -77,15 +75,16 @@ class ConversationsList extends StatelessWidget {
                 if (convo.messages.isNotEmpty)
                   return ChangeNotifierProvider.value(
                     value: convo,
-                    child: {
-                      Filters.SpammedGroups,
-                      Filters.ArchivedGroups,
-                      Filters.Groups
-                    }.contains(currentFilter)
+                    child: {Filters.SpammedGroups, Filters.ArchivedGroups, Filters.Groups}
+                            .contains(currentFilter)
                         ? GroupConversationTile()
                         : ConversationListItem(),
                   );
-                return SizedBox.shrink();
+                return Container(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(convo.sender.name),
+                );
+                // return SizedBox.shrink();
               },
               childCount: convos.length,
             ),

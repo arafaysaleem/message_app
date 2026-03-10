@@ -28,7 +28,7 @@ class Prefs{
 
   ///Returns last authentication status
   Future<AuthStatus> getAuthStatusKey() async {
-    String status = await _prefs.get(Utils.authStatusKey);
+    String? status = await _prefs.get(Utils.authStatusKey);
     if(status == null) return AuthStatus.LOGGED_OUT;
     return AuthStatus.values.firstWhere((authStatus) {
       return authStatus.toString() == status;

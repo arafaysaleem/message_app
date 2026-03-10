@@ -22,7 +22,6 @@ class _OTPWidgetState extends State<OTPWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final authProvider = context.watch<AuthProvider>();
     final fontFamily = "Poppins";
     return SingleChildScrollView(

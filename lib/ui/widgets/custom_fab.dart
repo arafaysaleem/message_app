@@ -12,7 +12,7 @@ class CustomFAB extends StatefulWidget {
 }
 
 class _CustomFABState extends State<CustomFAB> with TickerProviderStateMixin {
-  bool expandFAB = false;
+  bool expandFAB = true;//set this to true because the button gets hidden initially if it's set to false with an empty conversation list
 
   void _switchFAB(bool expand) {
     setState(() {
@@ -38,7 +38,7 @@ class _CustomFABState extends State<CustomFAB> with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    widget.controller.removeListener(() {});
+    widget.controller.removeListener(() => scrollListener());
     super.dispose();
   }
 

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:message_app/helper/utils.dart';
 
@@ -11,7 +10,7 @@ class Contact{
 
   factory Contact.fromMap(Map<String, dynamic> map) {
     return new Contact(
-      name: map['name'] as String,
+      name: map['name'] as String?,
       picturePath: map['picturePath'] as String,
       number: map['number'] as String,
       avClr: Color(int.tryParse(map['avClr']) ?? Utils.getAvatarColor().toARGB32()),
@@ -25,7 +24,7 @@ class Contact{
       'name': this._name,
       'picturePath': this.picturePath,
       'number': this.number,
-      'avClr': '0x${this.avClr.value.toRadixString(16).padLeft(8, '0')}',
+      'avClr': '0x${this.avClr.toARGB32().toRadixString(16).padLeft(8, '0')}',
       'isBlocked': this.isBlocked,
     } as Map<String, dynamic>;
   }

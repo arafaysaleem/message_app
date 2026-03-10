@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -8,9 +10,47 @@ import '../../../helper/utils.dart';
 
 import '../../screens/home_screen.dart';
 
-import 'custom_raised_button.dart';
+import '../../utils/colors.dart';
 
-class SuccessWidget extends StatelessWidget {
+class SuccessWidget extends StatefulWidget {
+
+
+  @override
+  State<SuccessWidget> createState() => _SuccessWidgetState();
+}
+
+class _SuccessWidgetState extends State<SuccessWidget> {
+
+  int seconds = 1;
+  Timer? timer;
+
+  void startTimer() {
+    timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (seconds == 0) {
+        timer.cancel();
+        context.read<MessagesProvider>().init();
+        context.read<ContactsProvider>().init();
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (ctx) => HomeScreen()));
+      } else {
+        setState(() {
+          seconds--;
+        });
+      }
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    startTimer();
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -55,7 +95,7 @@ class SuccessWidget extends StatelessWidget {
                   SizedBox(height: 35),
 
                   //View Messages Button
-                  CustomRaisedButton(
+                  /*CustomRaisedButton(
                     buttonColor: Theme.of(context).primaryColor,
                     onPressed: () {
                       context.read<MessagesProvider>().init();
@@ -84,7 +124,11 @@ class SuccessWidget extends StatelessWidget {
                         )
                       ],
                     ),
-                  ),
+                  ),*/
+                  Transform.scale(
+                    scale: 0.5,
+                    child: CircularProgressIndicator(color: appBlue,),
+                  )
                 ],
               ),
             ),
