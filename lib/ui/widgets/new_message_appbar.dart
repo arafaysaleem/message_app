@@ -1,23 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../../providers/contacts_provider.dart';
-
 import '../screens/create_new_group_screen.dart';
+import 'package:flutter_contacts/flutter_contacts.dart';
 
 class NewMessageAppBar extends StatefulWidget {
   final TextEditingController textEditingController;
 
-  const NewMessageAppBar({Key key, this.textEditingController})
-      : super(key: key);
+  const NewMessageAppBar({super.key, required this.textEditingController});
 
   @override
   _NewMessageAppBarState createState() => _NewMessageAppBarState();
 }
 
 class _NewMessageAppBarState extends State<NewMessageAppBar> {
-  double _splashRadius;
-  FocusNode _focusNode;
+  late double _splashRadius;
+  late FocusNode _focusNode;
   bool isDialPad = false;
 
   @override
@@ -25,6 +23,19 @@ class _NewMessageAppBarState extends State<NewMessageAppBar> {
     super.initState();
     _splashRadius = 21;
     _focusNode = FocusNode();
+    _loadContacts();
+  }
+
+  Future<void> _loadContacts() async {
+    final status = await FlutterContacts.permissions.request(PermissionType.read);
+    if (status == PermissionStatus.granted) {
+      final contacts = await FlutterContacts.getAll();
+
+      for (var contact in contacts) {
+        print(contact.displayName);
+
+      }
+    }
   }
 
   @override
@@ -153,9 +164,7 @@ class _NewMessageAppBarState extends State<NewMessageAppBar> {
                       cursorColor: Theme.of(context).primaryColor,
                       textInputAction: TextInputAction.search,
                       maxLines: null,
-                      keyboardType: isDialPad
-                          ? TextInputType.number
-                          : TextInputType.emailAddress,
+                      keyboardType: isDialPad ? TextInputType.number : TextInputType.emailAddress,
                       decoration: InputDecoration.collapsed(
                         hintText: "Type a name, phone number, or email",
                         hintStyle: TextStyle(

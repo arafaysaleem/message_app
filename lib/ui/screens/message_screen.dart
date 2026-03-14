@@ -1,6 +1,5 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
@@ -13,6 +12,7 @@ import '../../models/message.dart';
 
 import '../../helper/enums/convo_action_enum.dart';
 
+import '../widgets/flat_button.dart';
 import '../widgets/shared/bottom_message_bar.dart';
 import '../widgets/custom_link_preview.dart';
 
@@ -28,7 +28,7 @@ class MessageScreen extends StatelessWidget {
       extendBody: true,
       appBar: AppBar(
         titleSpacing: 0,
-        backgroundColor: Colors.white.withOpacity(0.9),
+        backgroundColor: Colors.white.withValues(alpha: 0.9),
         leading: IconButton(
           splashRadius: _splashRadius,
           onPressed: () {
@@ -121,7 +121,7 @@ class MessageScreen extends StatelessWidget {
               left: 0,
               child: Card(
                 margin: EdgeInsets.zero,
-                color: Colors.grey[100].withOpacity(0.93),
+                color: Colors.grey[100]?.withValues(alpha: 0.93),
                 elevation: 1,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(15, 18, 15, 5),
@@ -166,11 +166,11 @@ class MessageScreen extends StatelessWidget {
                       //Unblock button
                       FlatButton(
                         onPressed: () {},
-                        splashColor: Theme.of(context).primaryColor.withOpacity(0.3),
+                        splashColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        highlightColor: Theme.of(context).primaryColor.withOpacity(0.2),
+                        highlightColor: Theme.of(context).primaryColor.withValues(alpha: 0.2),
                         child: Text(
                           "Unblock",
                           style: TextStyle(
@@ -194,7 +194,7 @@ class MessagesList extends StatefulWidget {
   final ScrollController sController;
   final avClr;
 
-  const MessagesList({Key key, @required this.sController, @required this.avClr}) : super(key: key);
+  const MessagesList({super.key, required this.sController, required this.avClr});
 
   @override
   _MessagesListState createState() => _MessagesListState();
@@ -226,11 +226,11 @@ class _MessagesListState extends State<MessagesList> {
     return GestureDetector(
       onTap: disableKeyboard,
       child: Scrollbar(
-        isAlwaysShown: true,
+        thumbVisibility: true,
         controller: widget.sController,
         child: NotificationListener<OverscrollIndicatorNotification>(
           onNotification: (overScroll) {
-            overScroll.disallowGlow();
+            overScroll.disallowIndicator();
             return false;
           },
           child: ListView.builder(
@@ -269,19 +269,19 @@ class MessageListItem extends StatefulWidget {
   final Color avClr;
 
   const MessageListItem({
-    Key key,
-    @required this.isSpam,
-    @required this.avClr,
-    @required this.contact,
-    @required this.msg,
-  }) : super(key: key);
+    super.key,
+    required this.isSpam,
+    required this.avClr,
+    required this.contact,
+    required this.msg,
+  });
 
   @override
   _MessageListItemState createState() => _MessageListItemState();
 }
 
 class _MessageListItemState extends State<MessageListItem> with SingleTickerProviderStateMixin {
-  TapGestureRecognizer _recognizer;
+  late TapGestureRecognizer _recognizer;
 
   bool showDate = false;
 
@@ -291,7 +291,7 @@ class _MessageListItemState extends State<MessageListItem> with SingleTickerProv
 
   DateTime get messageDate => widget.msg.datetime;
 
-  Widget buildDate({@required bool convoDate}) {
+  Widget buildDate({required bool convoDate}) {
     final msgDaysAgo = DateTime.now().difference(messageDate).inDays;
     String date = '';
     if (convoDate) {
@@ -370,23 +370,24 @@ class _MessageListItemState extends State<MessageListItem> with SingleTickerProv
               ),
             ),
           ),
-
-          //Preview
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(15),
-                bottomRight: Radius.circular(15),
+          if(widget.msg.previewPath != null)...[
+            //Preview
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(15),
+                  bottomRight: Radius.circular(15),
+                ),
+                border: Border.all(
+                  color: Utils.greyColor,
+                ),
               ),
-              border: Border.all(
-                color: Utils.greyColor,
+              padding: const EdgeInsets.all(10),
+              child: Center(
+                child: CustomLinkPreview(previewPath: widget.msg.previewPath!),
               ),
             ),
-            padding: const EdgeInsets.all(10),
-            child: Center(
-              child: CustomLinkPreview(previewPath: widget.msg.previewPath),
-            ),
-          ),
+          ]
         ],
       ),
     );
@@ -403,8 +404,8 @@ class _MessageListItemState extends State<MessageListItem> with SingleTickerProv
           color: isMyMessage ? Utils.myMessageTextColor : Colors.grey[900],
         ),
         text: widget.msg.previewPath,
-        recognizer: _recognizer
-          ..onTap = () async => Utils.launchURL(widget.msg.previewPath),
+        recognizer: widget.msg.previewPath == null ? null : _recognizer
+          ?..onTap = () async => Utils.launchURL(widget.msg.previewPath!),
       )
           : TextSpan(
         text: s,
@@ -477,7 +478,7 @@ class _MessageListItemState extends State<MessageListItem> with SingleTickerProv
           Padding(
             padding: const EdgeInsets.only(top: 3, right: 10),
             child: AnimatedSize(
-              vsync: this,
+              // vsync: this,
               curve: Curves.decelerate,
               duration: Duration(milliseconds: 200),
               child: showDate ? buildDate(convoDate: false) : SizedBox.shrink(),
@@ -527,7 +528,7 @@ class _MessageListItemState extends State<MessageListItem> with SingleTickerProv
           Padding(
             padding: const EdgeInsets.only(top: 3, left: 55),
             child: AnimatedSize(
-              vsync: this,
+              // vsync: this,
               curve: Curves.decelerate,
               duration: Duration(milliseconds: 200),
               child: showDate ? buildDate(convoDate: false) : SizedBox.shrink(),

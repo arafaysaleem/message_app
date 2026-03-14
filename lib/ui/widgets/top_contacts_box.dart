@@ -71,7 +71,7 @@ class _TopContactsBoxState extends State<TopContactsBox>
 
           //create grp
           AnimatedSize(
-            vsync: this,
+            // vsync: this,
             duration: Duration(milliseconds: 300),
             reverseDuration: Duration(milliseconds: 300),
             curve: Curves.easeIn,
@@ -127,7 +127,7 @@ class _TopContactsBoxState extends State<TopContactsBox>
 class TopContactItem extends StatelessWidget {
   final contact;
 
-  const TopContactItem({Key key, this.contact}) : super(key: key);
+  const TopContactItem({super.key, this.contact});
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +137,7 @@ class TopContactItem extends StatelessWidget {
       width: 70,
       child: InkWell(
         onTap: () {
-          Conversation convo = conversationsMap[contact.number];
+          Conversation convo = conversationsMap[contact.number]!;
           Navigator.of(context)
               .push(
                 MaterialPageRoute(

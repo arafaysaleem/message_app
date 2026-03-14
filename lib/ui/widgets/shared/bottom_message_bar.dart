@@ -10,14 +10,14 @@ import '../../../models/conversation.dart';
 class BottomMessageBar extends StatefulWidget {
   final ScrollController sController;
 
-  BottomMessageBar({Key key, this.sController}) : super(key: key);
+  BottomMessageBar({super.key, required this.sController});
 
   @override
   _BottomMessageBarState createState() => _BottomMessageBarState();
 }
 
 class _BottomMessageBarState extends State<BottomMessageBar> {
-  TextEditingController _textEditingController;
+  late TextEditingController _textEditingController;
 
   @override
   void initState() {
@@ -29,7 +29,7 @@ class _BottomMessageBarState extends State<BottomMessageBar> {
     setState(() {
       final msgMgr = context.read<MessagesProvider>();
       String msg = _textEditingController.text.trim();
-      String path = Utils.extractUrl(msg);
+      String path = Utils.extractUrl(msg)!;
       msgMgr.sendConversationMessages(convo: convo, text: msg, previewPath: path);
       _textEditingController.clear();
       widget.sController.jumpTo(widget.sController.position.maxScrollExtent);
@@ -99,7 +99,7 @@ class _BottomMessageBarState extends State<BottomMessageBar> {
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(40),
                     borderSide: BorderSide(
-                      color: Colors.grey[300],
+                      color: Colors.grey[300] ?? const Color(0xFFBDBDBD),
                       width: 1.4,
                       style: BorderStyle.solid,
                     ),

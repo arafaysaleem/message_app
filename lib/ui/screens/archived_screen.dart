@@ -13,7 +13,7 @@ class ArchivedMessagesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currConvoTypeFilter = ModalRoute.of(context).settings.arguments;
+    final currConvoTypeFilter = ModalRoute.of(context)?.settings.arguments;
     return Scaffold(
       body: SafeArea(
         child: Stack(

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:meta/meta.dart';
 
 import 'firestore_path.dart';
@@ -13,7 +14,7 @@ String documentIdFromCurrentDate() => DateTime.now().toIso8601String();
 class FirestoreDatabase {
 
   ///Logged in user id
-  String uid;
+  late String uid;
 
   ///Instance of firestore service
   final _service = FirestoreService.instance;
@@ -27,7 +28,7 @@ class FirestoreDatabase {
   static FirestoreDatabase get instance => _instance;
 
   ///Initializes firebase with the logged in uid
-  static void init({@required uid}) {
+  static void init({required uid}) {
     _instance.uid = uid;
   }
 
@@ -65,7 +66,7 @@ class FirestoreDatabase {
   /// the whole document
   Future<void> readGroup(Conversation conversation) {
     return _service.documentAction(
-      path: FirestorePath.group(uid, conversation.groupID),
+      path: FirestorePath.group(uid, conversation.groupID!),
       changes: {'isRead': conversation.isRead},
     );
   }
@@ -134,7 +135,7 @@ class FirestoreDatabase {
     archivedGroups.forEach((group) {
       print("${group.isArchived}\t${group.groupID}\t${group.groupName}");
       _service.documentAction(
-        path: FirestorePath.group(uid, group.groupID),
+        path: FirestorePath.group(uid, group.groupID!),
         changes: {'isArchived': group.isArchived},
       );
     });
@@ -157,7 +158,7 @@ class FirestoreDatabase {
   Future<void> spamSelectedGroup(Conversation spammedGroup) {
     print("Spam: ${spammedGroup.groupID}, ${spammedGroup.groupName}");
     return _service.documentAction(
-      path: FirestorePath.group(uid, spammedGroup.groupID),
+      path: FirestorePath.group(uid, spammedGroup.groupID!),
       changes: {'isSpam': spammedGroup.isSpam},
     );
   }
@@ -198,7 +199,7 @@ class FirestoreDatabase {
   Future<void> addOrUpdateGroup(Conversation conversation,
       {bool merge = false}) {
     return _service.setData(
-        path: FirestorePath.group(uid, conversation.groupID),
+        path: FirestorePath.group(uid, conversation.groupID!),
         data: conversation.toMap(),
         merge: merge,
     );
@@ -207,7 +208,7 @@ class FirestoreDatabase {
   /// Deletes the provided group document.
   Future<void> deleteGroup(Conversation conversation) {
     return _service.deleteData(
-      path: FirestorePath.group(uid, conversation.groupID),
+      path: FirestorePath.group(uid, conversation.groupID!),
     );
   }
 
@@ -222,7 +223,7 @@ class FirestoreDatabase {
 
   /// Returns a stream of a single conversation fetched from the conversation
   /// document at the provided number.
-  Stream<Conversation> conversationStream({@required String number}) {
+  Stream<Conversation> conversationStream({required String number}) {
     return _service.documentStream(
       path: FirestorePath.conversation(uid, number),
       builder: (data, documentId) => Conversation.fromMap(data),
@@ -231,7 +232,7 @@ class FirestoreDatabase {
 
   /// Returns a stream of a single group fetched from the group
   /// document at the provided groupID.
-  Stream<Conversation> groupStream({@required String groupID}) {
+  Stream<Conversation> groupStream({required String groupID}) {
     return _service.documentStream(
       path: FirestorePath.group(uid, groupID),
       builder: (data, documentId) => Conversation.fromMap(data),
@@ -240,7 +241,7 @@ class FirestoreDatabase {
 
   /// Returns a stream of a single contact fetched from the contact
   /// document at the provided number.
-  Stream<Contact> contactStream({@required String number}) {
+  Stream<Contact> contactStream({required String number}) {
     return _service.documentStream(
       path: FirestorePath.contact(uid, number),
       builder: (data, documentId) => Contact.fromMap(data),
@@ -284,7 +285,7 @@ class FirestoreDatabase {
 
   /// Returns a stream of a list of all archived conversations,
   /// sorted in ascending order.
-  Stream<List<Conversation>> archivedStream({Conversation conversation}) {
+  Stream<List<Conversation>> archivedStream() {
     return _service.collectionStream<Conversation>(
       path: FirestorePath.conversations(uid),
       queryBuilder: (query) => query.where('isArchived', isEqualTo: true),
@@ -296,7 +297,7 @@ class FirestoreDatabase {
   /// Returns a stream of a list of all normal groups
   /// that are neither spammed nor archived, sorted in ascending
   /// order.
-  Stream<List<Conversation>> normalGroupsStream({Conversation conversation}) {
+  Stream<List<Conversation>> normalGroupsStream() {
     return _service.collectionStream<Conversation>(
       path: FirestorePath.groups(uid),
       queryBuilder: (query) => query
@@ -304,7 +305,7 @@ class FirestoreDatabase {
           .where('isSpam', isEqualTo: false)
           .where('isArchived', isEqualTo: false),
       builder: (data, _) => Conversation.fromMap(data),
-      sort: (lhs, rhs) => rhs.groupName.compareTo(lhs.groupName),
+      sort: (lhs, rhs) => rhs.groupName!.compareTo(lhs.groupName!),
     );
   }
 
@@ -315,18 +316,18 @@ class FirestoreDatabase {
       path: FirestorePath.groups(uid),
       queryBuilder: (query) => query.where('isSpam', isEqualTo: true),
       builder: (data, _) => Conversation.fromMap(data),
-      sort: (lhs, rhs) => rhs.groupName.compareTo(lhs.groupName),
+      sort: (lhs, rhs) => rhs.groupName!.compareTo(lhs.groupName!),
     );
   }
 
   /// Returns a stream of a list of all archived groups,
   /// sorted in ascending order.
-  Stream<List<Conversation>> archivedGroupsStream({Conversation conversation}) {
+  Stream<List<Conversation>> archivedGroupsStream() {
     return _service.collectionStream<Conversation>(
       path: FirestorePath.groups(uid),
       queryBuilder: (query) => query.where('isArchived', isEqualTo: true),
       builder: (data, _) => Conversation.fromMap(data),
-      sort: (lhs, rhs) => rhs.groupName.compareTo(lhs.groupName),
+      sort: (lhs, rhs) => rhs.groupName!.compareTo(lhs.groupName!),
     );
   }
 
@@ -336,7 +337,7 @@ class FirestoreDatabase {
     return _service.collectionStream<Contact>(
       path: FirestorePath.contacts(uid),
       builder: (data, _) => Contact.fromMap(data),
-      sort: (lhs, rhs) => lhs.name.compareTo(rhs.name),
+      sort: (lhs, rhs) => lhs.name.compareTo(rhs.name), queryBuilder: null,
     );
   }
 }

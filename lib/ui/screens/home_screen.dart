@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-
-import 'package:animations/animations.dart';
-
 import '../../providers/messages_provider.dart';
 
 import '../../helper/enums/filters_enum.dart';
@@ -46,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: <Widget>[
               NotificationListener<OverscrollIndicatorNotification>(
                 onNotification: (overScroll) {
-                  overScroll.disallowGlow();
+                  overScroll.disallowIndicator();
                   return false;
                 },
                 child: CustomScrollView(
@@ -57,7 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           msgMgr.selectedConversations.length,
                       builder: (ctx, int length, child) => CustomAppBar(
                         length: length,
-                        child: child,
+                        child: child!,
                         duration: Duration(milliseconds: 300),
                       ),
                       child: DefaultAppBar(
@@ -75,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ? ConversationsList(
                               currentFilter: Filters.Groups,
                             )
-                          : child,
+                          : child!,
                       child: ConversationsList(
                         currentFilter: Filters.Conversation,
                       ),
@@ -87,7 +83,16 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
-      floatingActionButton: OpenContainer(
+      floatingActionButton: CustomFAB(
+          controller: _controller,
+          onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (ctx) => NewMessageScreen()
+          ),
+        );
+      }),
+      /*floatingActionButton: OpenContainer(
         openElevation: 0,
         closedElevation: 0,
         openColor: Colors.transparent,
@@ -103,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         openBuilder: (ctx, _) => NewMessageScreen(),
-      ),
+      ),*/
     );
   }
 }

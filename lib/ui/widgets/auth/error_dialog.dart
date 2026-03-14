@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../flat_button.dart';
+
 class ErrorDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {

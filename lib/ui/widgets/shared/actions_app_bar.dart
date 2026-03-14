@@ -11,8 +11,7 @@ class ActionsAppBar extends StatelessWidget {
   final int length;
   final Filters currentFilter;
 
-  const ActionsAppBar({Key key, this.length, this.currentFilter})
-      : super(key: key);
+  const ActionsAppBar({super.key, required this.length, required this.currentFilter});
 
   @override
   Widget build(BuildContext context) {

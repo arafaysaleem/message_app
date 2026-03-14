@@ -18,14 +18,17 @@ class Prefs{
   Prefs._();
 
   ///Returns logged in user account
-  Future<UserAccount> getAuthUserKey() async {
-    String number = await _prefs.get(Utils.authUserKey);
-    return number == null ? number : UserAccount(number);
+  Future<UserAccount?> getAuthUserKey() async {
+    String? number = await _prefs.get(Utils.authUserKey);
+    if(number == null){
+      return null;
+    }
+    return UserAccount(number);
   }
 
   ///Returns last authentication status
   Future<AuthStatus> getAuthStatusKey() async {
-    String status = await _prefs.get(Utils.authStatusKey);
+    String? status = await _prefs.get(Utils.authStatusKey);
     if(status == null) return AuthStatus.LOGGED_OUT;
     return AuthStatus.values.firstWhere((authStatus) {
       return authStatus.toString() == status;

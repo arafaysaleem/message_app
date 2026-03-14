@@ -22,7 +22,7 @@ class _PhoneWidgetState extends State<PhoneWidget> {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(radius),
       borderSide: BorderSide(
-        color: Colors.grey[400],
+        color: Colors.grey[400] ?? const Color(0xFFBDBDBD),
         width: 1.4,
         style: BorderStyle.solid,
       ),
@@ -153,10 +153,10 @@ class _PhoneWidgetState extends State<PhoneWidget> {
                           text: "Autofill",
                           buttonColor: Theme.of(context).primaryColor,
                           onPressed: () async {
-                            _phoneNoController.text = await _autoFill.hint;
+                            _phoneNoController.text = (await _autoFill.hint)!;
                           },
                           height: 45,
-                          width: 90,
+                          width: 95,
                         ),
                       ],
                     ),

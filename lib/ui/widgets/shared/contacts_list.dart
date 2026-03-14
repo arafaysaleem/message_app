@@ -19,7 +19,7 @@ class ContactsList extends StatelessWidget {
   final TextEditingController textEditingController;
   String prevAlphabet = "null";
 
-  ContactsList({Key key, this.textEditingController}) : super(key: key);
+  ContactsList({super.key, required this.textEditingController});
 
   String getAlphabet(String name) {
     if (RegExp("[a-zA-Z]").hasMatch(name.substring(0, 1)))
@@ -112,9 +112,9 @@ class _SendUnknownListItem extends StatelessWidget {
   final contactInput;
 
   const _SendUnknownListItem({
-    Key key,
-    @required this.contactInput,
-  }) : super(key: key);
+    super.key,
+    required this.contactInput,
+  });
 
   getContactString() {
     String string = "Send to ";
@@ -132,7 +132,7 @@ class _SendUnknownListItem extends StatelessWidget {
     return InkWell(
       onTap: () {
         Conversation convo = context.read<MessagesProvider>().getConversation(
-              Contact(avClr: Utils.getAvatarColor(), number: contactInput),
+              Contact(avClr: Utils.getAvatarColor(), number: contactInput, picturePath: ''),
             );
         Navigator.of(context).push(
           MaterialPageRoute(

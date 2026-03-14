@@ -9,26 +9,26 @@ import 'contact.dart';
 import 'message.dart';
 
 class Conversation with ChangeNotifier {
-  static Contact myContact;
+  static Contact? myContact;
 
   static setMyContact(String number){
-    myContact = Contact(number: number,avClr: Colors.red);
+    myContact = Contact(number: number,avClr: Colors.red, picturePath: '');
   }
 
   final Contact sender;
   final List<Message> _messages;
-  List<Contact> _participants;
+  List<Contact>? _participants;
   bool _isRead;
   bool _isSpam;
   bool _isGroup;
-  final String _groupID;
-  String _groupName;
+  String? _groupID;
+  String? _groupName;
   bool _isArchived;
 
   Conversation({
     participants,
-    @required this.sender,
-    @required messages,
+    required this.sender,
+    required messages,
     isGroup = false,
     groupID,
     groupName,
@@ -48,15 +48,15 @@ class Conversation with ChangeNotifier {
         _groupName = groupName;
 
   Conversation copyWith({
-    Contact sender,
-    List<Message> messages,
-    List<Contact> participants,
-    bool isRead,
-    bool isSpam,
-    bool isGroup,
-    String groupID,
-    String groupName,
-    bool isArchived,
+    Contact? sender,
+    List<Message>? messages,
+    List<Contact>? participants,
+    bool? isRead,
+    bool? isSpam,
+    bool? isGroup,
+    String? groupID,
+    String? groupName,
+    bool? isArchived,
   }) {
     return new Conversation(
       sender: sender ?? this.sender,
@@ -87,8 +87,8 @@ class Conversation with ChangeNotifier {
       isRead: map['isRead'] as bool,
       isSpam: map['isSpam'] as bool,
       isGroup: map['isGroup'] as bool,
-      groupID: map['groupID'] as String,
-      groupName: map['groupName'] as String,
+      groupID: map['groupID'] as String?,
+      groupName: map['groupName'] as String?,
       isArchived: map['isArchived'] as bool,
     );
   }
@@ -113,7 +113,7 @@ class Conversation with ChangeNotifier {
   UnmodifiableListView<Message> get messages => UnmodifiableListView(_messages);
 
   UnmodifiableListView<Contact> get participants =>
-      UnmodifiableListView(_participants);
+      UnmodifiableListView(_participants!);
 
   Message get latestMessage => _messages.last;
 
@@ -121,9 +121,9 @@ class Conversation with ChangeNotifier {
 
   bool get isSpam => _isSpam;
 
-  String get groupID => _groupID;
+  String? get groupID => _groupID;
 
-  String get groupName => _groupName;
+  String? get groupName => _groupName;
 
   bool get isArchived => _isArchived;
 
@@ -133,11 +133,11 @@ class Conversation with ChangeNotifier {
     return _messages.map((msg) => msg.toMap()).toList();
   }
 
-  static List<Message> deserializeMessages(msgs) =>
-      msgs.map((msg) => Message.fromMap(msg)).toList().cast<Message>();
+  static List<Message> deserializeMessages(List msgs) =>
+      msgs.map((msg) => Message.fromMap(msg as Map<String, dynamic>)).toList();
 
   serializeParticipants() {
-    return _participants.map((contact) => contact.toMap()).toList();
+    return _participants?.map((contact) => contact.toMap()).toList();
   }
 
   static List<Contact> deserializeParticipants(members) => members
@@ -153,12 +153,12 @@ class Conversation with ChangeNotifier {
   }
 
   void addParticipant(List<Contact> newParticipants) {
-    _participants.addAll(newParticipants);
+    _participants!.addAll(newParticipants);
     notifyListeners();
   }
 
   bool containsParticipant(Contact contact){
-    return (sender.number == contact.number) || _participants.contains(contact);
+    return (sender.number == contact.number) || _participants != null ? _participants!.contains(contact) : false;
   }
 
   void addMessage(Message msg) {
@@ -167,25 +167,25 @@ class Conversation with ChangeNotifier {
     notifyListeners();
   }
 
-  void sendMessage({@required String text, @required previewAsset}) {
+  void sendMessage({required String text, required String previewAsset}) {
     //for sending messages
     _messages.add(
       Message(
         body: text.trim(),
         datetime: DateTime.now(),
         previewPath: previewAsset,
-        number: myContact.number,
+        number: myContact!.number, isFav: false,
       ),
     );
     notifyListeners();
   }
 
-  void editMyContact({String name, int number, String picPath}) {
+  void editMyContact({required String? name, required String? number, required String? picPath}) {
     myContact = Contact(
-        avClr: myContact.avClr,
-        name: name ?? myContact.name,
-        number: number ?? myContact.number,
-        picturePath: picPath ?? myContact.picturePath);
+        avClr: myContact!.avClr,
+        name: name ?? myContact!.name,
+        number: number ?? myContact!.number,
+        picturePath: picPath ?? myContact!.picturePath);
     notifyListeners();
   }
 
